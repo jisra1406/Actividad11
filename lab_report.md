@@ -18,10 +18,8 @@ El flujo de trabajo automatizado se configuró en el archivo `.github/workflows/
 ### 2.1 Actividad de Análisis
 
 #### 1. ¿Cuánto tiempo tardó el pipeline en completarse? Identifique el step más lento.
-* **Tiempo estimado de ejecución:** En un entorno estándar de GitHub Actions, el pipeline completo de este microservicio Laravel toma aproximadamente entre **1 minuto y 45 segundos** y **2 minutos y 30 segundos** en completarse.
-* **Paso más lento (Cuello de botella):** El paso más lento suele ser **Install Dependencies** (`composer install`). Esto se debe a que debe conectarse a Packagist, resolver el árbol de dependencias de PHP y Laravel, y descargar decenas de paquetes a la máquina virtual del Runner.  
-  * *Nota de optimización:* En pipelines de producción, este paso se optimiza utilizando la acción `actions/cache` para cachear la carpeta `vendor/` basándose en el hash del archivo `composer.lock`.
-  * *Otro paso con retraso inicial:* La inicialización del contenedor MySQL (Service Container). GitHub Actions debe descargar la imagen `mysql:8.0` de Docker Hub e iniciarla, esperando a que el puerto `3306` esté listo (Health Check), lo cual toma entre 15 y 25 segundos antes de que inicien los pasos del Job.
+* **Tiempo real de ejecución:** El pipeline tardó **53 segundos** en completarse en la corrida real sobre GitHub Actions.
+* **Paso más lento (Cuello de botella):** El paso más lento fue la inicialización del contenedor MySQL (el step **Initialize containers**), con una duración de **28 segundos** (lo que equivale a más del 50% del tiempo total del pipeline). Esto ocurre porque GitHub Actions debe descargar la imagen Docker oficial de MySQL 8.0 y levantar el servicio, esperando a que responda de forma saludable antes de iniciar los tests.
 
 #### 2. ¿Qué ocurre con el Pull Request si alguna prueba falla?
 * **Resultado del Flujo:** Si una prueba falla (por ejemplo, PHPUnit reporta un fallo de aserción), el runner de PHPUnit devuelve un código de salida (exit code) `1`. GitHub Actions interpreta cualquier código de salida diferente de `0` como un fallo del paso y detiene la ejecución del Job marcándolo con una cruz roja (`x`).
